@@ -51,7 +51,7 @@ pipeline {
                         set "SECRET_KEY=%APP_SECRET_KEY%"
                         docker run --detach --name campus-event-jenkins --restart unless-stopped --publish 8001:8000 --env SECRET_KEY --env DATABASE_URL=sqlite:////data/campus_event_engine.db --volume campus-event-jenkins-data:/data campus-events:%BUILD_NUMBER%
                         if errorlevel 1 exit /b 1
-                        curl.exe --fail --retry 10 --retry-delay 2 http://127.0.0.1:8001/api/health
+                        curl.exe --silent --show-error --fail --retry 10 --retry-delay 2 --retry-all-errors http://127.0.0.1:8001/api/health
                     '''
                 }
             }
