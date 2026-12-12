@@ -4,6 +4,7 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
+        skipDefaultCheckout(true)
     }
 
     triggers {
@@ -17,35 +18,18 @@ pipeline {
             }
         }
 
-        stage('Python Environment Setup') {
-            steps {
-                bat '''
-                    python --version
-                    if not exist .venv\\Scripts\\python.exe (
-                        python -m venv .venv
-                    )
-                    .venv\\Scripts\\python.exe --version
-                '''
-            }
-        }
-
-        stage('Install Dependencies') {
-            steps {
-                bat '.venv\\Scripts\\python.exe -m pip install -r requirements.txt'
-            }
-        }
-
-        stage('Python Code Validation') {
-            steps {
-                bat '.venv\\Scripts\\python.exe -m compileall -q backend'
-            }
-        }
-
         stage('Run Tests') {
             steps {
                 bat '''
+                    docker build --target test --tag campus-events-test:%BUILD_NUMBER% .
+                    if errorlevel 1 exit /b 1
                     if not exist .pytest_cache mkdir .pytest_cache
-                    .venv\\Scripts\\python.exe -m pytest -v --junitxml=.pytest_cache\\test-results.xml
+                    docker create --name campus-event-test-results-%BUILD_NUMBER% campus-events-test:%BUILD_NUMBER%
+                    if errorlevel 1 exit /b 1
+                    docker cp campus-event-test-results-%BUILD_NUMBER%:/tmp/test-results.xml .pytest_cache\\test-results.xml
+                    set "REPORT_RESULT=%ERRORLEVEL%"
+                    docker rm campus-event-test-results-%BUILD_NUMBER% >NUL
+                    if not "%REPORT_RESULT%"=="0" exit /b %REPORT_RESULT%
                 '''
             }
         }

@@ -89,7 +89,7 @@ Failed and expired attempts release their reserved seat and can be retried. Succ
 
 `Jenkinsfile` defines a Windows Jenkins pipeline that runs the tests, builds a Docker image, and deploys the app at `http://127.0.0.1:8001`. The deployment keeps its SQLite database in a Docker volume. Jenkins checks the GitHub `main` branch every two minutes; push code changes to GitHub for Jenkins to build and deploy them.
 
-1. Make sure Jenkins can run Python 3.11 or newer as `python`, plus `docker` and `curl.exe`. The Jenkins service account must have permission to use Docker.
+1. Make sure Jenkins can run `docker` and `curl.exe`. The Jenkins service account must have permission to use Docker; Python tests run inside the Docker build.
 2. In Jenkins, add a **Secret text** credential with ID `campus-event-secret-key` and set its value to a long random secret. Do not store the secret in the repository.
 3. Create a **Pipeline** item. Under **Pipeline**, select **Pipeline script from SCM**, choose **Git**, set the repository URL to `https://github.com/sanjay-H-D/campus_event.git`, branch to `*/main`, and script path to `Jenkinsfile`.
 4. Save the item and run **Build Now**. Once the build succeeds, open `http://127.0.0.1:8001`.
