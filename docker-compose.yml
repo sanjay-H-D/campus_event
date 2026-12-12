@@ -5,6 +5,14 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set in the project .env file}
       DATABASE_URL: sqlite:////data/campus_event_engine.db

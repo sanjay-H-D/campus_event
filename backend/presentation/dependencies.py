@@ -4,7 +4,8 @@ from typing import Any
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
+from jwt.exceptions import InvalidTokenError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -31,7 +32,7 @@ def get_current_identity(
             raise unauthorized
         repository = UserRepository(db)
         user = repository.get_admin(int(subject)) if role == "admin" else repository.get_student(int(subject))
-    except (JWTError, ValueError) as error:
+    except (InvalidTokenError, ValueError) as error:
         raise unauthorized from error
     if user is None:
         raise unauthorized
